@@ -1,0 +1,8 @@
+{
+  "name": "ليث AI",
+  "description": "تطبيق ذكاء اصطناعي متكامل للمحادثة وتوليد الصور باللغة العربية",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
