@@ -3,17 +3,30 @@ import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
 
 const API_KEY = process.env.API_KEY || "";
 
-export const sendMessageToGemini = async (prompt: string, history: { role: string; parts: { text: string }[] }[]): Promise<string> => {
+export const sendMessageToGemini = async (
+  prompt: string, 
+  history: { role: string; parts: { text: string }[] }[],
+  useDeepThinking: boolean = false
+): Promise<string> => {
   const ai = new GoogleGenAI({ apiKey: API_KEY });
   try {
+    const modelName = useDeepThinking ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
+    
+    const config: any = {
+      systemInstruction: "أنت مساعد ذكي يدعى 'ليث AI'. تتحدث باللغة العربية بطلاقة وبأسلوب ودي ومحترم. استخدم الرموز التعبيرية (emojis) في ردودك لجعل المحادثة أكثر حيوية وتفاعلية، تماماً مثل شات جي بي تي. ساعد المستخدمين في الإجابة على أسئلتهم وحل مشاكلهم بدقة.",
+    };
+
+    if (useDeepThinking) {
+      config.thinkingConfig = { thinkingBudget: 16000 };
+    }
+
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: modelName,
       contents: [...history, { role: 'user', parts: [{ text: prompt }] }],
-      config: {
-        systemInstruction: "أنت مساعد ذكي يدعى 'ليث AI'. تتحدث باللغة العربية بطلاقة وبأسلوب ودي ومحترم. ساعد المستخدمين في الإجابة على أسئلتهم وحل مشاكلهم.",
-      }
+      config: config
     });
-    return response.text || "عذراً، لم أتمكن من توليد رد حالياً.";
+    
+    return response.text || "عذراً، لم أتمكن من توليد رد حالياً. 🤖";
   } catch (error) {
     console.error("Gemini Text Error:", error);
     throw error;

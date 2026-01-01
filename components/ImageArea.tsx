@@ -1,11 +1,17 @@
 
 import React, { useState } from 'react';
 import { generateImageWithGemini } from '../services/geminiService';
+import { AppSettings } from '../types';
 
-const ImageArea: React.FC = () => {
+interface ImageAreaProps {
+  settings: AppSettings;
+}
+
+const ImageArea: React.FC<ImageAreaProps> = ({ settings }) => {
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<{ url: string; prompt: string }[]>([]);
+  const isDark = settings.theme === 'dark';
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,78 +23,77 @@ const ImageArea: React.FC = () => {
       setGeneratedImages([{ url: imageUrl, prompt }, ...generatedImages]);
       setPrompt('');
     } catch (error) {
-      alert("عذراً، حدث خطأ أثناء توليد الصورة.");
+      alert("عذراً، لم نتمكن من توليد الصورة المطلوبة. يرجى تجربة وصف آخر.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50">
-      <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+    <div className={`flex flex-col h-full ${isDark ? 'bg-zinc-800' : 'bg-gray-50/50'}`}>
+      <div className="flex-1 overflow-y-auto p-4 sm:p-12 lg:p-20">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-bold text-gray-800 mb-3">تخيل وابدع</h2>
-            <p className="text-gray-500">حول كلماتك إلى لوحات فنية مذهلة في ثوانٍ</p>
+          <div className="mb-16 text-center animate-fade-in">
+            <span className="inline-block px-4 py-1.5 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-4">مولد الصور الذكي</span>
+            <h2 className={`text-4xl sm:text-5xl font-black mb-6 tracking-tight ${isDark ? 'text-white' : 'text-gray-800'}`}>حوّل خيالك إلى حقيقة</h2>
+            <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">اكتب وصفاً تفصيلياً لما يدور في ذهنك، وسيقوم "ليث" برسمه لك بدقة مذهلة.</p>
           </div>
 
-          <form onSubmit={handleGenerate} className="max-w-3xl mx-auto mb-12 flex flex-col sm:flex-row gap-3">
-            <input
-              type="text"
-              className="flex-1 bg-white border border-gray-200 rounded-2xl px-6 py-4 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              placeholder="صف ما تريد تخيله (مثال: أسد يرتدي نظارات شمسية في الفضاء)..."
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              disabled={isLoading}
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !prompt.trim()}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-              )}
-              {isLoading ? 'جاري التوليد...' : 'توليد'}
-            </button>
-          </form>
+          <div className="sticky top-0 z-20 mb-20">
+             <form onSubmit={handleGenerate} className={`max-w-3xl mx-auto flex flex-col sm:flex-row gap-4 p-3 border rounded-[2rem] shadow-2xl ${isDark ? 'bg-zinc-900 border-zinc-700 shadow-zinc-900/50' : 'bg-white/80 backdrop-blur-xl border-gray-100 shadow-blue-100/50'}`}>
+                <div className="flex-1 flex items-center px-4">
+                   <input
+                    type="text"
+                    className={`w-full bg-transparent py-4 placeholder-gray-400 focus:outline-none text-lg font-medium ${isDark ? 'text-white' : 'text-gray-800'}`}
+                    placeholder="رائد فضاء يركب خيلاً على سطح القمر..."
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    disabled={isLoading}
+                   />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading || !prompt.trim()}
+                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-500 text-white font-black px-10 py-4 rounded-2xl shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3"
+                >
+                  {isLoading ? (
+                    <div className="w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                  )}
+                  توليد
+                </button>
+             </form>
+          </div>
 
-          {generatedImages.length === 0 && !isLoading && (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-300">
-              <svg className="w-32 h-32 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-              <p className="text-xl mt-4 font-medium opacity-50">ابدأ بتوليد صورتك الأولى</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {isLoading && (
-              <div className="aspect-square bg-white border-2 border-dashed border-gray-200 rounded-3xl flex flex-col items-center justify-center p-6 text-center">
-                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-gray-500 text-sm">جاري رسم لوحتك الفنية الفنية...</p>
+              <div className={`${isDark ? 'bg-zinc-900 border-zinc-700' : 'bg-white border-gray-100'} aspect-square rounded-[2rem] shadow-xl flex flex-col items-center justify-center p-12 text-center animate-pulse`}>
+                <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+                <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-800'}`}>لحظات قليلة...</h3>
               </div>
             )}
             {generatedImages.map((img, idx) => (
-              <div key={idx} className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
-                <div className="aspect-square relative">
-                  <img src={img.url} alt={img.prompt} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-6 text-center">
+              <div key={idx} className={`group relative rounded-[2rem] overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border ${isDark ? 'bg-zinc-900 border-zinc-700' : 'bg-white border-gray-100'}`}>
+                <div className="aspect-square relative overflow-hidden">
+                  <img src={img.url} alt={img.prompt} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
                     <button 
                       onClick={() => {
                         const link = document.createElement('a');
                         link.href = img.url;
-                        link.download = `layth-ai-${Date.now()}.png`;
+                        link.download = `layth-art-${Date.now()}.png`;
                         link.click();
                       }}
-                      className="bg-white text-gray-800 p-3 rounded-full hover:scale-110 transition shadow-lg"
+                      className="bg-white text-blue-600 px-6 py-3 rounded-xl font-bold transition-all text-sm flex items-center justify-center gap-2"
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                      تحميل
                     </button>
                   </div>
                 </div>
-                <div className="p-5">
-                  <p className="text-sm text-gray-600 line-clamp-2" title={img.prompt}>{img.prompt}</p>
+                <div className="p-6">
+                  <p className={`text-xs leading-relaxed italic line-clamp-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>"{img.prompt}"</p>
                 </div>
               </div>
             ))}
